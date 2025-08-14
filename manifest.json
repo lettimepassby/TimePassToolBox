@@ -89,7 +89,7 @@
             "enable" : false
         },
         "unipush" : {
-            "enable" : true
+            "enable" : false
         }
     },
     "mp-alipay" : {
