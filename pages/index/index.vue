@@ -19,7 +19,7 @@
         </view>
         <view class="card-content">
           <text class="card-title">星巴克业绩计算</text>
-          <text class="card-desc">快速计算门店销售业绩和利润</text>
+          <text class="card-desc">快速计算门店业绩报告</text>
         </view>
         <view class="card-arrow">
           <text>→</text>
@@ -33,7 +33,7 @@
         </view>
         <view class="card-content">
           <text class="card-title">食品报废率计算</text>
-          <text class="card-desc">精确计算食品损耗和成本控制</text>
+          <text class="card-desc">计算星巴克食品报废率</text>
         </view>
         <view class="card-arrow">
           <text>→</text>

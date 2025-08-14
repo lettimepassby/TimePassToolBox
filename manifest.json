@@ -84,6 +84,12 @@
         "usingComponents" : true,
         "uniStatistics" : {
             "enable" : true
+        },
+        "secureNetwork" : {
+            "enable" : false
+        },
+        "unipush" : {
+            "enable" : true
         }
     },
     "mp-alipay" : {

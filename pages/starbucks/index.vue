@@ -248,7 +248,7 @@
         uni.setStorageSync('starbucksHistory', history);
 
         uni.showToast({
-          title: '记录已保存',
+          title: '计算成功，下拉查看结果',
           icon: 'success'
         });
       },
