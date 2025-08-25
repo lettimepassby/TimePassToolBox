@@ -19,7 +19,7 @@
         </view>
         <view class="card-content">
           <text class="card-title">星巴克业绩计算</text>
-          <text class="card-desc">快速计算门店业绩报告</text>
+          <text class="card-desc">快速计算星巴克门店各项业绩指标</text>
         </view>
         <view class="card-arrow">
           <text>→</text>
@@ -29,11 +29,25 @@
       <!-- 食品报废率计算工具 -->
       <view class="tool-card" @click="navigateTo('food-waste')">
         <view class="card-icon bg-green">
-          <text class="icon-text">🍎</text>
+          <text class="icon-text">🍽️</text>
         </view>
         <view class="card-content">
           <text class="card-title">食品报废率计算</text>
-          <text class="card-desc">计算星巴克食品报废率</text>
+          <text class="card-desc">计算食品报废率，控制成本</text>
+        </view>
+        <view class="card-arrow">
+          <text>→</text>
+        </view>
+      </view>
+      
+      <!-- 旅行规划工具 -->
+      <view class="tool-card" @click="navigateTo('travel-planner')">
+        <view class="card-icon bg-orange">
+          <text class="icon-text">🗺️</text>
+        </view>
+        <view class="card-content">
+          <text class="card-title">旅行规划</text>
+          <text class="card-desc">规划最优旅行路线</text>
         </view>
         <view class="card-arrow">
           <text>→</text>
@@ -47,7 +61,7 @@
         </view>
         <view class="card-content">
           <text class="card-title">历史记录</text>
-          <text class="card-desc">查看和管理计算记录</text>
+          <text class="card-desc">查看历史计算记录</text>
         </view>
         <view class="card-arrow">
           <text>→</text>
@@ -64,6 +78,22 @@
         title: '时流工具箱'
       }
     },
+    // 分享到微信好友
+    onShareAppMessage(res) {
+      return {
+        title: '时流工具箱 - 实用工具集，提升工作效率',
+        path: '/pages/index/index',
+        imageUrl: '/static/logo.png'
+      }
+    },
+    // 分享到朋友圈
+    onShareTimeline() {
+      return {
+        title: '时流工具箱 - 实用工具集，提升工作效率',
+        path: '/pages/index/index',
+        imageUrl: '/static/logo.png'
+      }
+    },
     methods: {
       navigateTo(toolName) {
         if (toolName === 'starbucks') {
@@ -73,6 +103,10 @@
         } else if (toolName === 'food-waste') {
           uni.navigateTo({
             url: '/pages/food-waste/index'
+          })
+        } else if (toolName === 'travel-planner') {
+          uni.navigateTo({
+            url: '/pages/travel-planner/index'
           })
         } else if (toolName === 'history') {
           uni.navigateTo({
@@ -165,6 +199,10 @@
 
   .bg-purple {
     background-color: #f9f0ff;
+  }
+  
+  .bg-orange {
+    background-color: #fff5e6;
   }
 
   .icon-text {

@@ -71,6 +71,22 @@ import UniIcons from '@dcloudio/uni-ui/lib/uni-icons/uni-icons.vue';
         wasteRate: 0
       }
     },
+    // 分享到微信好友
+    onShareAppMessage() {
+      return {
+        title: '食品报废率计算工具 - 时流工具箱',
+        path: '/pages/food-waste/index',
+        imageUrl: '/static/logo.png'
+      }
+    },
+    // 分享到朋友圈
+    onShareTimeline() {
+      return {
+        title: '食品报废率计算工具 - 时流工具箱',
+        path: '/pages/food-waste/index',
+        imageUrl: '/static/logo.png'
+      }
+    },
 
     // 在页面加载时隐藏弹窗
     onLoad() {

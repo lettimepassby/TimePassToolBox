@@ -9,5 +9,14 @@ module.exports = defineConfig({
         }
       }
     }
+  },
+  devServer: {
+    proxy: {
+      '/ws/': {
+        target: 'https://apis.map.qq.com',
+        changeOrigin: true,
+        secure: false
+      }
+    }
   }
 })

@@ -172,6 +172,22 @@
         compDiff: ''
       }
     },
+    // 分享到微信好友
+    onShareAppMessage() {
+      return {
+        title: '星巴克业绩计算工具 - 时流工具箱',
+        path: '/pages/starbucks/index',
+        imageUrl: '/static/logo.png'
+      }
+    },
+    // 分享到朋友圈
+    onShareTimeline() {
+      return {
+        title: '星巴克业绩计算工具 - 时流工具箱',
+        path: '/pages/starbucks/index',
+        imageUrl: '/static/logo.png'
+      }
+    },
     mounted() {
       // 获取当前日期
       const today = new Date();

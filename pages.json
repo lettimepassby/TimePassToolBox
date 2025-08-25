@@ -3,7 +3,9 @@
 		{
 			"path": "pages/index/index",
 			"style": {
-				"navigationBarTitleText": "时流工具箱"
+				"navigationBarTitleText": "时流工具箱",
+				"enableShareAppMessage": true,
+				"enableShareTimeline": true
 			}
 		},
 		{
@@ -11,7 +13,9 @@
 			"style": {
 				"navigationBarTitleText": "星巴克业绩计算",
 				"navigationBarBackgroundColor": "#1989fa",
-				"navigationBarTextStyle": "white"
+				"navigationBarTextStyle": "white",
+				"enableShareAppMessage": true,
+				"enableShareTimeline": true
 			}
 		},
 		{
@@ -19,7 +23,9 @@
 			"style": {
 				"navigationBarTitleText": "食品报废率计算",
 				"navigationBarBackgroundColor": "#07c160",
-				"navigationBarTextStyle": "white"
+				"navigationBarTextStyle": "white",
+				"enableShareAppMessage": true,
+				"enableShareTimeline": true
 			}
 		},
 		{
@@ -27,7 +33,19 @@
 			"style": {
 				"navigationBarTitleText": "历史记录",
 				"navigationBarBackgroundColor": "#722ed1",
-				"navigationBarTextStyle": "white"
+				"navigationBarTextStyle": "white",
+				"enableShareAppMessage": true,
+				"enableShareTimeline": true
+			}
+		},
+		{
+			"path": "pages/travel-planner/index",
+			"style": {
+				"navigationBarTitleText": "旅行规划",
+				"navigationBarBackgroundColor": "#ff9500",
+				"navigationBarTextStyle": "white",
+				"enableShareAppMessage": true,
+				"enableShareTimeline": true
 			}
 		}
 	],
