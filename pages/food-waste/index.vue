@@ -1,51 +1,65 @@
 <template>
   <view class="container">
-    <view class="header">
-      <text class="title">食品报废率计算</text>
+    <view class="header-section">
+      <text class="page-title">食品报废率计算</text>
+      <text class="page-subtitle">成本控制助手</text>
     </view>
 
-    <view class="form-container">
-      <view class="form-item required">
-        <text class="label">销售食品总价 (元) <text class="required-mark">*</text></text>
-        <input class="input" type="digit" v-model="foodSales" placeholder="请输入销售食品总价" />
-      </view>
-
-      <view class="form-item required">
-        <text class="label">报废食品售价 (元) <text class="required-mark">*</text></text>
-        <input class="input" type="digit" v-model="scrapFoodPrice" placeholder="请输入报废食品售价" />
-      </view>
-
-      <view class="form-item">
-        <text class="label">权重系数</text>
-        <view class="weight-item" @click="showWeightDialog">
-          <text class="weight-value">{{weightCoefficient}}</text>
-          <text class="edit-icon">✎</text>
+    <view class="content-wrapper">
+      <view class="card form-card">
+        <view class="section-label">销售数据 (必填)</view>
+        <view class="form-group">
+          <view class="form-item">
+            <text class="label">销售食品总价 (元) <text class="required">*</text></text>
+             <div class="input-wrapper">
+                <text class="currency-symbol">¥</text>
+                <input class="input" type="digit" v-model="foodSales" placeholder="0.00" />
+             </div>
+          </view>
+          
+           <view class="form-item">
+            <text class="label">报废食品售价 (元) <text class="required">*</text></text>
+            <div class="input-wrapper">
+                <text class="currency-symbol">¥</text>
+                <input class="input" type="digit" v-model="scrapFoodPrice" placeholder="0.00" />
+            </div>
+          </view>
         </view>
+
+        <view class="section-label">参数设置</view>
+        <view class="form-group">
+           <view class="form-item">
+            <text class="label">权重系数</text>
+             <view class="weight-selector" @click="showWeightDialog">
+               <text class="weight-val">{{weightCoefficient}}</text>
+               <text class="edit-btn">修改</text>
+             </view>
+          </view>
+        </view>
+
+        <button class="btn-primary" @click="calculate">开始计算</button>
       </view>
 
-      <button class="calculate-btn" @click="calculate">计算报废率</button>
-    </view>
-
-    <view class="result-container" v-if="showResult">
-      <text class="result-title">计算结果</text>
-      <view class="result-item">
-        <text class="result-label">报废率:</text>
-        <text class="result-value">{{wasteRate.toFixed(2)}}%</text>
+      <view class="result-card" v-if="showResult">
+         <view class="result-header">
+           <text class="result-title">计算结果</text>
+        </view>
+        <view class="result-main">
+          <text class="result-value">{{wasteRate.toFixed(2)}}</text>
+          <text class="result-unit">%</text>
+        </view>
+        <view class="result-desc">当前报废率指数</view>
       </view>
     </view>
 
     <!-- 权重系数修改弹窗 -->
     <uni-popup ref="weightPopup" type="center">
-      <view class="popup-container">
+      <view class="popup-box">
         <text class="popup-title">修改权重系数</text>
-        <input class="popup-input" type="digit" v-model="newWeightCoefficient" placeholder="请输入权重系数" />
-        <view class="popup-buttons">
-          <button class="icon-btn cancel-btn" @click="closeWeightDialog">
-            <uni-icons type="closeempty" size="24" color="#e64340"></uni-icons>
-          </button>
-          <button class="icon-btn confirm-btn" @click="confirmWeightChange">
-            <uni-icons type="checkmarkempty" size="24" color="white"></uni-icons>
-          </button>
+        <input class="popup-input" type="digit" v-model="newWeightCoefficient" placeholder="0.35" />
+        <view class="popup-actions">
+          <button class="btn-action cancel" @click="closeWeightDialog">取消</button>
+          <button class="btn-action confirm" @click="confirmWeightChange">确认</button>
         </view>
       </view>
     </uni-popup>
@@ -54,18 +68,16 @@
 
 <script>
   import uniPopup from '@dcloudio/uni-ui/lib/uni-popup/uni-popup.vue';
-import UniIcons from '@dcloudio/uni-ui/lib/uni-icons/uni-icons.vue';
 
   export default {
     components: {
-        uniPopup,
-        UniIcons
-      },
+        uniPopup
+    },
     data() {
       return {
         foodSales: '',
         scrapFoodPrice: '',
-        weightCoefficient: 0.35, // 默认权重系数
+        weightCoefficient: 0.35, 
         newWeightCoefficient: 0.35,
         showResult: false,
         wasteRate: 0
@@ -74,34 +86,31 @@ import UniIcons from '@dcloudio/uni-ui/lib/uni-icons/uni-icons.vue';
     // 分享到微信好友
     onShareAppMessage() {
       return {
-        title: '食品报废率计算工具 - 时流工具箱',
+        title: '食品报废率计算 - 时流工具箱',
         path: '/pages/food-waste/index',
-        imageUrl: '/static/logo.png'
+        imageUrl: '/static/icon.svg'
       }
     },
-    // 分享到朋友圈
+     // 分享到朋友圈
     onShareTimeline() {
       return {
-        title: '食品报废率计算工具 - 时流工具箱',
+        title: '食品报废率计算 - 时流工具箱',
         path: '/pages/food-waste/index',
-        imageUrl: '/static/logo.png'
+        imageUrl: '/static/icon.svg'
       }
     },
-
-    // 在页面加载时隐藏弹窗
     onLoad() {
       this.$nextTick(() => {
         if (this.$refs.weightPopup) {
-          this.$refs.weightPopup.close();
+            // Ensure closed state
         }
       });
     },
-
     methods: {
       calculate() {
         if (!this.foodSales || !this.scrapFoodPrice) {
           uni.showToast({
-            title: '销售食品总价和报废食品售价为必填项',
+            title: '请输入完整的销售金额',
             icon: 'none'
           })
           return
@@ -111,64 +120,45 @@ import UniIcons from '@dcloudio/uni-ui/lib/uni-icons/uni-icons.vue';
         const scrapPrice = parseFloat(this.scrapFoodPrice)
         const weight = parseFloat(this.weightCoefficient)
 
-        // 计算报废率 = 报废食品售价 * 权重系数 / 食品销售额 * 100%
         this.wasteRate = (scrapPrice * weight / sales) * 100
-
         this.showResult = true
-
-        // 保存到历史记录
+        
+        // Save history logic
         const record = {
-          date: new Date().toISOString().split('T')[0], // 获取当前日期
+          date: new Date().toISOString().split('T')[0],
           foodSales: this.foodSales,
           scrapFoodPrice: this.scrapFoodPrice,
           weightCoefficient: this.weightCoefficient,
           wasteRate: this.wasteRate
         };
-
-        // 获取现有历史记录
         const history = uni.getStorageSync('foodWasteHistory') || [];
         history.push(record);
-        
-        // 仅保留最近5条记录
-        if (history.length > 5) {
-          history.splice(0, history.length - 5);
-        }
-        
+        if (history.length > 5) history.splice(0, history.length - 5);
         uni.setStorageSync('foodWasteHistory', history);
 
-        uni.showToast({
-          title: '计算成功，下拉查看结果',
-          icon: 'success'
+        uni.pageScrollTo({
+            scrollTop: 9999,
+            duration: 300
         });
       },
 
-      // 显示权重系数修改弹窗
       showWeightDialog() {
         this.newWeightCoefficient = this.weightCoefficient;
         this.$refs.weightPopup.open();
       },
 
-      // 关闭弹窗
       closeWeightDialog() {
         this.$refs.weightPopup.close();
       },
 
-      // 确认修改权重系数
       confirmWeightChange() {
-        if (this.newWeightCoefficient === '') {
-          uni.showToast({
-            title: '请输入权重系数',
-            icon: 'none'
-          })
-          return
-        }
-
+        if (this.newWeightCoefficient === '') return;
+        
         const newWeight = parseFloat(this.newWeightCoefficient)
         if (isNaN(newWeight) || newWeight < 0 || newWeight > 1) {
           uni.showToast({
-            title: '权重系数必须在0-1之间',
-            icon: 'none',
-            duration: 2000
+            title: '系数范围 0 ~ 1',
+            icon: 'none'
           })
           return
         }
@@ -180,210 +170,235 @@ import UniIcons from '@dcloudio/uni-ui/lib/uni-icons/uni-icons.vue';
   }
 </script>
 
-<style scoped>
+<style lang="scss">
   .container {
-    padding: 20px;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    padding: 20rpx;
+    background-color: #f8f9fc;
+    min-height: 100vh;
+  }
+  
+  .header-section {
+    padding: 30rpx 10rpx;
+    margin-bottom: 20rpx;
+    
+    .page-title {
+      font-size: 40rpx;
+      font-weight: 800;
+      color: #2c3e50;
+      display: block;
+    }
+    .page-subtitle {
+      font-size: 28rpx;
+      color: #7f8c8d;
+      margin-top: 10rpx;
+    }
   }
 
-  .header {
-    text-align: center;
-    margin-bottom: 30px;
+  .card {
+    background: #fff;
+    border-radius: 24rpx;
+    padding: 30rpx;
+    box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.04);
+    margin-bottom: 30rpx;
   }
 
-  .title {
-    font-size: 24px;
-    font-weight: bold;
-    color: #333;
+  .section-label {
+    font-size: 26rpx;
+    font-weight: 700;
+    color: #95a5a6;
+    text-transform: uppercase;
+    letter-spacing: 1rpx;
+    margin-bottom: 24rpx;
+    padding-left: 10rpx;
+    border-left: 6rpx solid #19be6b;
+    line-height: 1;
   }
-
-  .form-container {
-    background-color: #f8f8f8;
-    padding: 20px;
-    border-radius: 10px;
-    margin-bottom: 20px;
+  
+  .form-group {
+    margin-bottom: 40rpx;
   }
 
   .form-item {
+    margin-bottom: 30rpx;
+    
+    .label {
+      font-size: 28rpx;
+      font-weight: 600;
+      color: #34495e;
+      margin-bottom: 16rpx;
+      display: block;
+      
+      .required {
+        color: #ff5252;
+        margin-left: 6rpx;
+      }
+    }
+    
+    .input-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+        
+        .currency-symbol {
+            position: absolute;
+            left: 24rpx;
+            color: #95a5a6;
+            font-size: 30rpx;
+            z-index: 2;
+        }
+        
+        .input {
+          background: #f8f9fa;
+          height: 96rpx;
+          border-radius: 16rpx;
+          padding: 0 24rpx 0 60rpx;
+          font-size: 34rpx;
+          font-weight: 600;
+          color: #2c3e50;
+          border: 2rpx solid transparent;
+          transition: all 0.3s;
+          width: 100%;
+          
+          &:focus {
+            background: #fff;
+            border-color: #19be6b;
+            box-shadow: 0 0 0 4rpx rgba(25, 190, 107, 0.1);
+          }
+        }
+    }
+  }
+
+  .weight-selector {
+    background: #f8f9fa;
+    height: 88rpx;
+    border-radius: 16rpx;
+    padding: 0 24rpx;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 15px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #eee;
+    border: 2rpx solid transparent;
+    
+    &:active {
+        background: #f1f2f6;
+    }
+    
+    .weight-val {
+        font-size: 32rpx;
+        color: #2c3e50;
+        font-weight: 600;
+    }
+    
+    .edit-btn {
+        color: #19be6b;
+        font-size: 28rpx;
+        font-weight: 600;
+    }
   }
 
-  .required .label {
-    position: relative;
+  .btn-primary {
+    background: linear-gradient(135deg, #19be6b 0%, #10a359 100%);
+    color: #fff;
+    height: 96rpx;
+    border-radius: 48rpx;
+    font-size: 32rpx;
+    font-weight: 600;
+    line-height: 96rpx;
+    box-shadow: 0 8rpx 20rpx rgba(25, 190, 107, 0.25);
+    
+    &:active {
+      transform: scale(0.98);
+    }
   }
-
-  .required-mark {
-    color: #e64340;
-    font-size: 16px;
-    margin-left: 5px;
-  }
-
-  .label {
-    font-size: 16px;
-    color: #333;
-    width: 40%;
-  }
-
-  .input {
-    width: 55%;
-    height: 40px;
-    border: 1px solid #ddd;
-    border-radius: 5px;
-    padding: 0 10px;
-    font-size: 16px;
-  }
-
-  .weight-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 55%;
-    padding: 10px;
-    background-color: #fff;
-    border: 1px solid #ddd;
-    border-radius: 5px;
-  }
-
-  .weight-value {
-    font-size: 16px;
-    color: #333;
-  }
-
-  .edit-icon {
-    font-size: 16px;
-    color: #007aff;
-    cursor: pointer;
-  }
-
-  .calculate-btn {
-    background-color: #007aff;
-    color: white;
-    font-size: 18px;
-    margin-top: 10px;
-  }
-
-  .result-container {
-    background-color: #fff;
-    padding: 20px;
-    border-radius: 10px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-  }
-
-  .result-title {
-    font-size: 20px;
-    font-weight: bold;
-    color: #333;
-    margin-bottom: 15px;
-    display: block;
-  }
-
-  .result-item {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 10px;
-    padding: 5px 0;
-  }
-
-  .result-label {
-    font-size: 16px;
-    color: #666;
-    width: 40%;
-  }
-
-  .result-value {
-    font-size: 16px;
-    font-weight: bold;
-    color: #333;
-    width: 60%;
-    text-align: right;
-  }
-
-  /* 弹窗样式 */
-  .popup-container {
-    width: 80%;
-    max-width: 300px;
-    background-color: #fff;
-    border-radius: 10px;
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  /* 确保弹窗居中的样式 */
-  .uni-popup {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 999;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background-color: rgba(0, 0, 0, 0.5);
-  }
-
-  .uni-popup--center {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-
-  .popup-title {
-    font-size: 18px;
-    font-weight: bold;
-    color: #333;
+  
+  .result-card {
+    background: #2c3e50;
+    border-radius: 24rpx;
+    padding: 40rpx 30rpx;
+    color: #fff;
+    box-shadow: 0 10rpx 30rpx rgba(44, 62, 80, 0.2);
     text-align: center;
-    margin-bottom: 20px;
-    display: block;
+    
+    .result-title {
+        font-size: 28rpx;
+        opacity: 0.8;
+        margin-bottom: 20rpx;
+        display: block;
+    }
+    
+    .result-main {
+        display: flex;
+        justify-content: center;
+        align-items: baseline;
+        margin-bottom: 10rpx;
+        
+        .result-value {
+            font-size: 80rpx;
+            font-weight: 800;
+            line-height: 1;
+        }
+        
+        .result-unit {
+            font-size: 32rpx;
+            margin-left: 8rpx;
+            opacity: 0.9;
+        }
+    }
+    
+    .result-desc {
+        font-size: 24rpx;
+        opacity: 0.6;
+    }
   }
-
-  .popup-input {
-    width: 100%;
-    height: 40px;
-    border: 1px solid #ddd;
-    border-radius: 5px;
-    padding: 0 10px;
-    font-size: 16px;
-    margin-bottom: 20px;
-  }
-
-  .popup-buttons {
-    display: flex;
-    justify-content: space-around;
-    width: 100%;
-    margin-top: 20px;
-  }
-
-  .icon-btn {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 0;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-    transition: all 0.3s ease;
-  }
-
-  .icon-btn:active {
-    transform: scale(0.95);
-  }
-
-  .cancel-btn {
-    background-color: #f8f8f8;
-    border: 1px solid #ddd;
-  }
-
-  .confirm-btn {
-    background-color: #007aff;
-    border: 1px solid #0066cc;
+  
+  .popup-box {
+      background: #fff;
+      width: 560rpx;
+      border-radius: 24rpx;
+      padding: 40rpx;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      
+      .popup-title {
+          font-size: 34rpx;
+          font-weight: 700;
+          color: #2c3e50;
+          margin-bottom: 30rpx;
+      }
+      
+      .popup-input {
+          width: 100%;
+          height: 88rpx;
+          background: #f8f9fa;
+          border-radius: 12rpx;
+          text-align: center;
+          font-size: 36rpx;
+          color: #2c3e50;
+          margin-bottom: 40rpx;
+      }
+      
+      .popup-actions {
+          display: flex;
+          gap: 20rpx;
+          width: 100%;
+          
+          .btn-action {
+              flex: 1;
+              height: 80rpx;
+              line-height: 80rpx;
+              border-radius: 40rpx;
+              font-size: 28rpx;
+              margin: 0;
+              
+              &.cancel {
+                  background: #f1f2f6;
+                  color: #7f8c8d;
+              }
+              &.confirm {
+                  background: #19be6b;
+                  color: #fff;
+              }
+          }
+      }
   }
 </style>

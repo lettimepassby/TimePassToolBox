@@ -1,77 +1,83 @@
 <template>
   <view class="container">
-    <view class="header">
-      <text class="title">历史记录</text>
+    <view class="header-section">
+      <text class="page-title">历史记录</text>
+      <text class="page-subtitle">数据归档</text>
     </view>
 
-    <view class="tabs">
+    <view class="tab-control">
       <view class="tab-item" :class="{ 'active': currentTab === 'starbucks' }" @click="switchTab('starbucks')">
         <text class="tab-text">星巴克业绩</text>
       </view>
       <view class="tab-item" :class="{ 'active': currentTab === 'foodWaste' }" @click="switchTab('foodWaste')">
-        <text class="tab-text">食品报废率</text>
-      </view>
-      <view class="tab-item" :class="{ 'active': currentTab === 'travelPlanner' }" @click="switchTab('travelPlanner')">
-        <text class="tab-text">旅行规划</text>
+        <text class="tab-text">食品报废</text>
       </view>
     </view>
 
-    <view class="history-list" v-if="currentTab === 'starbucks'">
-      <view class="empty-tip" v-if="starbucksHistory.length === 0">
-        <text>暂无星巴克业绩记录</text>
-      </view>
-      <view class="history-item" v-for="(item, index) in starbucksHistory" :key="index" @click="viewDetails('starbucks', index)">
-        <view class="history-item-header">
-          <text class="history-date">{{item.date}}</text>
-          <text class="history-store">{{item.store || '未命名门店'}}</text>
-        </view>
-        <view class="history-item-content">
-          <text class="history-value">PSD: {{item.psd}}</text>
-          <text class="history-value">AT: {{item.storeAt || 'N/A'}}</text>
-          <text class="history-value">Mo%: {{item.moPercentage || 'N/A'}}%</text>
-        </view>
-        <view class="history-item-footer">
-          <button class="delete-btn" @click.stop="deleteRecord('starbucks', index)">删除</button>
-        </view>
-      </view>
-    </view>
+    <view class="content-area">
+        <!-- Starbucks List -->
+        <template v-if="currentTab === 'starbucks'">
+            <view class="empty-state" v-if="starbucksHistory.length === 0">
+                <text class="empty-text">暂无数据记录</text>
+            </view>
+            <view class="history-card" v-for="(item, index) in starbucksHistory" :key="index" @click="viewDetails('starbucks', index)">
+                <view class="card-header">
+                    <text class="date-badge">{{item.date}}</text>
+                    <text class="store-name">{{item.store || 'Unknown Store'}}</text>
+                </view>
+                <view class="card-body">
+                    <view class="data-row">
+                        <view class="data-item">
+                            <text class="label">PSD</text>
+                            <text class="value">{{item.psd}}</text>
+                        </view>
+                        <view class="data-item">
+                            <text class="label">VS AOP</text>
+                            <text class="value" :class="getClass(item.vsAop)">{{item.vsAop || '-'}}</text>
+                        </view>
+                        <view class="data-item">
+                            <text class="label">Comp Gap</text>
+                            <text class="value" :class="getClass(item.compDiff)">{{item.compDiff || '-'}}</text>
+                        </view>
+                    </view>
+                </view>
+                <view class="card-footer">
+                    <view class="delete-btn" @click.stop="deleteRecord('starbucks', index)">
+                        <text class="delete-text">删除</text>
+                    </view>
+                </view>
+            </view>
+        </template>
 
-    <view class="history-list" v-else-if="currentTab === 'foodWaste'">
-      <view class="empty-tip" v-if="foodWasteHistory.length === 0">
-        <text>暂无食品报废率记录</text>
-      </view>
-      <view class="history-item" v-for="(item, index) in foodWasteHistory" :key="index" @click="viewDetails('foodWaste', index)">
-        <view class="history-item-header">
-          <text class="history-date">{{item.date}}</text>
-        </view>
-        <view class="history-item-content">
-          <text class="history-value">销售总价: {{item.foodSales}}元</text>
-          <text class="history-value">报废售价: {{item.scrapFoodPrice}}元</text>
-          <text class="history-value">报废率: {{item.wasteRate.toFixed(2)}}%</text>
-        </view>
-        <view class="history-item-footer">
-          <button class="delete-btn" @click.stop="deleteRecord('foodWaste', index)">删除</button>
-        </view>
-      </view>
-    </view>
-    
-    <view class="history-list" v-else-if="currentTab === 'travelPlanner'">
-      <view class="empty-tip" v-if="travelPlannerHistory.length === 0">
-        <text>暂无旅行规划记录</text>
-      </view>
-      <view class="history-item" v-for="(item, index) in travelPlannerHistory" :key="index" @click="viewDetails('travelPlanner', index)">
-        <view class="history-item-header">
-          <text class="history-date">{{item.date}}</text>
-        </view>
-        <view class="history-item-content">
-          <text class="history-value">出发地: {{item.startPoint}}</text>
-          <text class="history-value">目的地: {{item.endPoint}}</text>
-          <text class="history-value">途径点: {{item.waypoints.length}}个</text>
-        </view>
-        <view class="history-item-footer">
-          <button class="delete-btn" @click.stop="deleteRecord('travelPlanner', index)">删除</button>
-        </view>
-      </view>
+        <!-- Food Waste List -->
+        <template v-else-if="currentTab === 'foodWaste'">
+            <view class="empty-state" v-if="foodWasteHistory.length === 0">
+                <text class="empty-text">暂无数据记录</text>
+            </view>
+            <view class="history-card" v-for="(item, index) in foodWasteHistory" :key="index" @click="viewDetails('foodWaste', index)">
+                 <view class="card-header">
+                    <text class="date-badge">{{item.date}}</text>
+                    <text class="waste-rate-badge">{{item.wasteRate.toFixed(2)}}%</text>
+                </view>
+                <view class="card-body">
+                    <view class="data-row">
+                        <view class="data-item">
+                            <text class="label">销售额</text>
+                            <text class="value">¥{{item.foodSales}}</text>
+                        </view>
+                        <view class="data-item">
+                            <text class="label">报废额</text>
+                            <text class="value">¥{{item.scrapFoodPrice}}</text>
+                        </view>
+                    </view>
+                </view>
+                <view class="card-footer">
+                    <view class="delete-btn" @click.stop="deleteRecord('foodWaste', index)">
+                        <text class="delete-text">删除</text>
+                    </view>
+                </view>
+            </view>
+        </template>
     </view>
   </view>
 </template>
@@ -82,28 +88,17 @@
       return {
         currentTab: 'starbucks',
         starbucksHistory: [],
-        foodWasteHistory: [],
-        travelPlannerHistory: []
+        foodWasteHistory: []
       }
     },
-    // 分享到微信好友
     onShareAppMessage() {
       return {
         title: '历史记录 - 时流工具箱',
         path: '/pages/history/index',
-        imageUrl: '/static/logo.png'
-      }
-    },
-    // 分享到朋友圈
-    onShareTimeline() {
-      return {
-        title: '历史记录 - 时流工具箱',
-        path: '/pages/history/index',
-        imageUrl: '/static/logo.png'
+        imageUrl: '/static/icon.svg'
       }
     },
     onShow() {
-      // 每次显示页面时加载历史记录
       this.loadHistory();
     },
     methods: {
@@ -111,77 +106,75 @@
         this.currentTab = tab;
       },
       loadHistory() {
-        // 加载星巴克业绩历史记录
         const starbucksHistory = uni.getStorageSync('starbucksHistory') || [];
-        this.starbucksHistory = starbucksHistory.reverse(); // 按时间倒序排列
+        // Data is already stored in reverse order in current logic? 
+        // No, current logic pushes to array and splices.
+        // Let's just reverse for display if it's chrono.
+        // Actually earlier code reversed it on load.
+        this.starbucksHistory = [...starbucksHistory].reverse();
 
-        // 加载食品报废率历史记录
         const foodWasteHistory = uni.getStorageSync('foodWasteHistory') || [];
-        this.foodWasteHistory = foodWasteHistory.reverse(); // 按时间倒序排列
-        
-        // 加载旅行规划历史记录
-        const travelPlannerHistory = uni.getStorageSync('travelPlannerHistory') || [];
-        this.travelPlannerHistory = travelPlannerHistory.reverse(); // 按时间倒序排列
+        this.foodWasteHistory = [...foodWasteHistory].reverse();
+      },
+      getClass(val) {
+          if (!val || val === 'N/A') return '';
+          return parseFloat(val) >= 0 ? 'text-green' : 'text-red';
       },
       viewDetails(type, index) {
-        // 这里可以实现查看详情的逻辑
         if (type === 'starbucks') {
           const record = this.starbucksHistory[index];
+          // Construct detail string with new fields
+          let content = `日期: ${record.date}\n门店: ${record.store || '-'}\n`;
+          content += `PSD: ${record.psd}\n`;
+          content += `VS AOP: ${record.vsAop}\n`;
+          content += `Comp Gap: ${record.compDiff}\n`;
+          content += `AT: ${record.at || '-'}\n`;
+          content += `Walk in ADT: ${record.walkInAdt || '-'}\n`;
+          content += `全渠道Food UPT: ${record.allChannelFoodUpt || '-'}\n`;
+          content += `店内Food UPT: ${record.inStoreFoodUpt || '-'}\n`;
+          content += `店内SR UPT: ${record.inStoreSrUpt || '-'}`;
+          
           uni.showModal({
-            title: '星巴克业绩详情',
-            content: `日期: ${record.date}\n门店: ${record.store || '未命名门店'}\nPSD: ${record.psd}\nPSD目标差距: ${record.psdDiff || 'N/A'}\nComp%差距: ${record.compDiff || 'N/A'}\n店内AT: ${record.storeAt || 'N/A'}\nFood UPT: ${record.foodUpt || 'N/A'}\nSR UPT: ${record.srUpt || 'N/A'}\nMer USD: ${record.merUsd || 'N/A'}\nMo%: ${record.moPercentage || 'N/A'}%`,
-            showCancel: false
+            title: '业绩详情',
+            content: content,
+            showCancel: false,
+            confirmText: '关闭'
           });
         } else if (type === 'foodWaste') {
           const record = this.foodWasteHistory[index];
           uni.showModal({
-            title: '食品报废率详情',
-            content: `日期: ${record.date}\n销售食品总价: ${record.foodSales}元\n报废食品售价: ${record.scrapFoodPrice}元\n权重系数: ${record.weightCoefficient}\n报废率: ${record.wasteRate.toFixed(2)}%`,
-            showCancel: false
-          });
-        } else if (type === 'travelPlanner') {
-          const record = this.travelPlannerHistory[index];
-          let waypointsText = '';
-          if (record.waypoints && record.waypoints.length > 0) {
-            waypointsText = record.waypoints.map((point, i) => `途径点${i+1}: ${point}`).join('\n');
-          } else {
-            waypointsText = '无途径点';
-          }
-          
-          let routeText = '';
-          if (record.optimizedRoute && record.optimizedRoute.length > 0) {
-            routeText = '优化路线:\n' + record.optimizedRoute.join(' → ');
-          } else {
-            routeText = '无路线数据';
-          }
-          
-          uni.showModal({
-            title: '旅行规划详情',
-            content: `日期: ${record.date}\n出发地: ${record.startPoint}\n${waypointsText}\n目的地: ${record.endPoint}\n${routeText}`,
-            showCancel: false
+            title: '报废详情',
+            content: `日期: ${record.date}\n报废率: ${record.wasteRate.toFixed(2)}%\n销售额: ${record.foodSales}\n报废额: ${record.scrapFoodPrice}`,
+            showCancel: false,
+            confirmText: '关闭'
           });
         }
       },
       deleteRecord(type, index) {
         uni.showModal({
           title: '确认删除',
-          content: '确定要删除这条记录吗？',
+          content: '该操作无法撤销',
+          confirmColor: '#ff5252',
           success: (res) => {
             if (res.confirm) {
               if (type === 'starbucks') {
+                // We are viewing reversed list.
+                // To delete correctly from storage (which implies chrono order usually), we need to find the correct index in original array?
+                // Or just modify the reversed array and save it back reversed?
+                // Simplest: modify local array, then save it reversed (so storage is 'newest last'? No, storage is usually push ordered).
+                // Let's assume storage is [old, ..., new].
+                // this.starbucksHistory is [new, ..., old].
+                // Deleting index i in reversed list corresponds to index (len - 1 - i) in original list.
+                
+                // Let's just modify the view list and save it reversed.
                 this.starbucksHistory.splice(index, 1);
-                uni.setStorageSync('starbucksHistory', this.starbucksHistory.reverse());
+                uni.setStorageSync('starbucksHistory', [...this.starbucksHistory].reverse());
+                
               } else if (type === 'foodWaste') {
                 this.foodWasteHistory.splice(index, 1);
-                uni.setStorageSync('foodWasteHistory', this.foodWasteHistory.reverse());
-              } else if (type === 'travelPlanner') {
-                this.travelPlannerHistory.splice(index, 1);
-                uni.setStorageSync('travelPlannerHistory', this.travelPlannerHistory.reverse());
+                uni.setStorageSync('foodWasteHistory', [...this.foodWasteHistory].reverse());
               }
-              uni.showToast({
-                title: '删除成功',
-                icon: 'success'
-              });
+              uni.showToast({ title: '已删除', icon: 'none' });
             }
           }
         });
@@ -190,112 +183,153 @@
   }
 </script>
 
-<style scoped>
+<style lang="scss">
   .container {
-    padding: 20px;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    padding: 20rpx;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     min-height: 100vh;
-    background-color: #f5f5f5;
+    background-color: #f8f9fc;
   }
 
-  .header {
-    text-align: center;
-    margin-bottom: 20px;
+  .header-section {
+    padding: 30rpx 10rpx;
+    margin-bottom: 20rpx;
+    
+    .page-title {
+      font-size: 40rpx;
+      font-weight: 800;
+      color: #2c3e50;
+      display: block;
+    }
+    .page-subtitle {
+      font-size: 28rpx;
+      color: #7f8c8d;
+      margin-top: 10rpx;
+    }
   }
 
-  .title {
-    font-size: 24px;
-    font-weight: bold;
-    color: #333;
-  }
-
-  .tabs {
+  .tab-control {
     display: flex;
-    margin-bottom: 20px;
-    background-color: #fff;
-    border-radius: 10px;
-    overflow: hidden;
+    background: #eef1f6;
+    padding: 8rpx;
+    border-radius: 20rpx;
+    margin-bottom: 30rpx;
+
+    .tab-item {
+      flex: 1;
+      text-align: center;
+      padding: 16rpx 0;
+      border-radius: 16rpx;
+      transition: all 0.3s ease;
+      
+      &.active {
+        background: #fff;
+        box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.05);
+        .tab-text {
+            color: #2979ff;
+            font-weight: 700;
+        }
+      }
+      
+      .tab-text {
+        font-size: 28rpx;
+        color: #7f8c8d;
+        font-weight: 500;
+      }
+    }
   }
 
-  .tab-item {
-    flex: 1;
-    text-align: center;
-    padding: 15px 0;
-    background-color: #f0f0f0;
+  .empty-state {
+      padding: 100rpx 0;
+      text-align: center;
+      .empty-text {
+          color: #b0bcc8;
+          font-size: 28rpx;
+      }
   }
 
-  .tab-item.active {
-    background-color: #007aff;
-  }
+  .history-card {
+    background: #fff;
+    border-radius: 24rpx;
+    padding: 30rpx;
+    margin-bottom: 24rpx;
+    box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.03);
+    border: 1rpx solid rgba(0,0,0,0.02);
+    
+    &:active {
+        background-color: #fafafa;
+    }
 
-  .tab-text {
-    font-size: 16px;
-    color: #333;
-  }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24rpx;
+      padding-bottom: 20rpx;
+      border-bottom: 1rpx solid #f5f7fa;
 
-  .tab-item.active .tab-text {
-    color: #fff;
-    font-weight: bold;
-  }
+      .date-badge {
+        font-size: 26rpx;
+        color: #7f8c8d;
+        background: #f8f9fc;
+        padding: 6rpx 16rpx;
+        border-radius: 10rpx;
+      }
 
-  .history-list {
-    background-color: #fff;
-    border-radius: 10px;
-    overflow: hidden;
-  }
+      .store-name {
+        font-size: 28rpx;
+        font-weight: 600;
+        color: #2c3e50;
+      }
+      
+      .waste-rate-badge {
+          font-size: 32rpx;
+          font-weight: 800;
+          color: #ff5252;
+      }
+    }
 
-  .empty-tip {
-    text-align: center;
-    padding: 40px 0;
-    color: #999;
-  }
+    .card-body {
+        margin-bottom: 24rpx;
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .data-item {
+            display: flex;
+            flex-direction: column;
+            
+            .label {
+                font-size: 22rpx;
+                color: #95a5a6;
+                margin-bottom: 8rpx;
+            }
+            .value {
+                font-size: 30rpx;
+                font-weight: 700;
+                color: #34495e;
+            }
+            .text-green { color: #19be6b; }
+            .text-red { color: #ff5252; }
+        }
+    }
 
-  .history-item {
-    padding: 15px;
-    border-bottom: 1px solid #eee;
-  }
-
-  .history-item-header {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 10px;
-  }
-
-  .history-date {
-    font-size: 16px;
-    font-weight: bold;
-    color: #333;
-  }
-
-  .history-store {
-    font-size: 14px;
-    color: #666;
-  }
-
-  .history-item-content {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 10px;
-  }
-
-  .history-value {
-    font-size: 14px;
-    color: #666;
-    background-color: #f5f5f5;
-    padding: 5px 10px;
-    border-radius: 15px;
-  }
-
-  .history-item-footer {
-    display: flex;
-    justify-content: flex-end;
-  }
-
-  .delete-btn {
-    font-size: 14px;
-    color: #e64340;
-    background-color: transparent;
-    padding: 5px 10px;
+    .card-footer {
+        display: flex;
+        justify-content: flex-end;
+        
+        .delete-btn {
+            padding: 8rpx 20rpx;
+            background: #ffebee;
+            border-radius: 30rpx;
+            
+            .delete-text {
+                font-size: 24rpx;
+                color: #ff5252;
+                font-weight: 500;
+            }
+        }
+    }
   }
 </style>

@@ -39,10 +39,10 @@
 			}
 		},
 		{
-			"path": "pages/travel-planner/index",
+			"path": "pages/media-parser/index",
 			"style": {
-				"navigationBarTitleText": "旅行规划",
-				"navigationBarBackgroundColor": "#ff9500",
+				"navigationBarTitleText": "短视频去水印",
+				"navigationBarBackgroundColor": "#2979ff",
 				"navigationBarTextStyle": "white",
 				"enableShareAppMessage": true,
 				"enableShareTimeline": true
