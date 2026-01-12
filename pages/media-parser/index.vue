@@ -28,13 +28,16 @@
       <!-- Result Card -->
       <view class="card result-card" v-if="parsedResult">
         <view class="media-preview">
-            <image 
-                v-if="parsedResult.type === 'image'" 
-                :src="parsedResult.url" 
-                mode="aspectFill" 
-                class="preview-img"
-                @click="previewImage"
-            ></image>
+            <swiper v-if="parsedResult.type === 'image'" class="preview-swiper" indicator-dots circular autoplay>
+                <swiper-item v-for="(img, index) in (parsedResult.images || [parsedResult.url])" :key="index">
+                    <image 
+                        :src="img" 
+                        mode="aspectFill" 
+                        class="preview-img"
+                        @click="previewImage(index)"
+                    ></image>
+                </swiper-item>
+            </swiper>
             <video 
                 v-else-if="parsedResult.type === 'video'" 
                 :src="parsedResult.url" 
@@ -107,57 +110,55 @@
           }
       },
       
-      saveMedia() {
+      async saveMedia() {
           if (!this.parsedResult) return;
           
           const type = this.parsedResult.type;
-          const url = this.parsedResult.url;
-          
-          uni.showLoading({ title: '保存中...' });
           
           if (type === 'image') {
-              uni.downloadFile({
-                  url: url,
-                  success: (res) => {
-                      if (res.statusCode === 200) {
-                           uni.saveImageToPhotosAlbum({
-                              filePath: res.tempFilePath,
-                              success: () => {
-                                  uni.hideLoading();
-                                  uni.showToast({ title: '已保存到相册', icon: 'success' });
-                              },
-                              fail: () => {
-                                  uni.hideLoading();
-                                  uni.showToast({ title: '保存失败', icon: 'none' });
-                              }
-                          });
-                      } else {
-                          uni.hideLoading();
-                          uni.showToast({ title: '下载失败', icon: 'none' });
-                      }
-                  },
-                  fail: () => {
-                      uni.hideLoading();
-                      uni.showToast({ title: '请求失败', icon: 'none' });
+              const images = this.parsedResult.images || [this.parsedResult.url];
+              uni.showLoading({ title: `保存中(0/${images.length})...` });
+              
+              let successCount = 0;
+              let failCount = 0;
+
+              for (let i = 0; i < images.length; i++) {
+                  try {
+                      uni.showLoading({ title: `保存中(${i+1}/${images.length})...` });
+                      await this.downloadAndSaveImage(images[i]);
+                      successCount++;
+                  } catch (e) {
+                      console.error('Save failed:', e);
+                      failCount++;
                   }
+              }
+              
+              uni.hideLoading();
+              uni.showToast({ 
+                  title: `成功${successCount}张` + (failCount > 0 ? `, 失败${failCount}张` : ''), 
+                  icon: failCount === 0 ? 'success' : 'none' 
               });
+
           } else {
              // Video save
+             const url = this.parsedResult.url;
+             uni.showLoading({ title: '视频保存中...' });
+             
              uni.downloadFile({
                   url: url,
                   success: (res) => {
                       if (res.statusCode === 200) {
                            uni.saveVideoToPhotosAlbum({
-                              filePath: res.tempFilePath,
-                              success: () => {
-                                  uni.hideLoading();
-                                  uni.showToast({ title: '已保存到相册', icon: 'success' });
-                              },
-                              fail: () => {
-                                  uni.hideLoading();
-                                  uni.showToast({ title: '保存失败', icon: 'none' });
-                              }
-                          });
+                               filePath: res.tempFilePath,
+                               success: () => {
+                                   uni.hideLoading();
+                                   uni.showToast({ title: '视频已保存', icon: 'success' });
+                               },
+                               fail: () => {
+                                   uni.hideLoading();
+                                   uni.showToast({ title: '保存失败', icon: 'none' });
+                               }
+                           });
                       } else {
                            uni.hideLoading();
                            uni.showToast({ title: '下载失败', icon: 'none' });
@@ -171,6 +172,26 @@
           }
       },
       
+      downloadAndSaveImage(url) {
+          return new Promise((resolve, reject) => {
+              uni.downloadFile({
+                  url: url,
+                  success: (res) => {
+                      if (res.statusCode === 200) {
+                           uni.saveImageToPhotosAlbum({
+                               filePath: res.tempFilePath,
+                               success: resolve,
+                               fail: reject
+                           });
+                      } else {
+                          reject(new Error('Download failed'));
+                      }
+                  },
+                  fail: reject
+              });
+          });
+      },
+      
       copyUrl() {
           if (!this.parsedResult) return;
           uni.setClipboardData({
@@ -181,10 +202,12 @@
           });
       },
       
-      previewImage() {
+      previewImage(current = 0) {
           if (this.parsedResult && this.parsedResult.type === 'image') {
+              const images = this.parsedResult.images || [this.parsedResult.url];
               uni.previewImage({
-                  urls: [this.parsedResult.url]
+                  current: current,
+                  urls: images
               });
           }
       }
@@ -297,14 +320,14 @@
       
       .media-preview {
           width: 100%;
-          height: 360rpx;
+          height: 360rpx; // Adjust height if needed for swiper
           background: #000;
           border-radius: 16rpx;
           overflow: hidden;
           margin-bottom: 24rpx;
           position: relative;
           
-          .preview-img, .preview-video {
+          .preview-swiper, .preview-img, .preview-video {
               width: 100%;
               height: 100%;
           }
